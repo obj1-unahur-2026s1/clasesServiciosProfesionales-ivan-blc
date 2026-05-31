@@ -1,9 +1,38 @@
-import example.pepita
+import empresas.*
+import profesionales.*
+import universidades.*
 
-describe "group of tests for pepita" {
+describe "tests para empresas, empleados y universidades" {
 
-  test "pepita has initial energy" {
-    assert.equals(100, pepita.energy())
+  //universidades
+  const uNSAM = new Universidad(provincia = buenosAires, honorarioRecomendado = 3500)
+  const uNR = new Universidad(provincia = santaFe, honorarioRecomendado = 2800)
+  const uNNE = new Universidad(provincia = corrientes, honorarioRecomendado = 4200)
+  const uNAHUR = new Universidad(provincia = buenosAires, honorarioRecomendado = 8800)
+
+  const juana = new ProfesionalUniversitario(universidad = uNR)
+  const melina = new ProfesionalDelLitoral(universidad = uNNE)
+  const rocio = new ProfesionalLibre(universidad = uNAHUR, honorarioPorHora = 5000, provinciasDondePuedeTrabajar = [santaFe, cordoba, buenosAires])
+  const luciana = new ProfesionalLibre(universidad = uNR, honorarioPorHora = 3200, provinciasDondePuedeTrabajar = [santaFe, entreRios])
+  
+  const unaEmpresa = new Empresa(honorarioDeReferencia = 3500, contratados = [luciana, rocio, juana])
+
+  test "el unico profesional caro es Rocio" {
+    assert.equals([rocio], unaEmpresa.profesionalesCaros())
   }
 
+  test "las universidades formadoras son las de Rosario, Corrientes y Hurlingham" {
+    unaEmpresa.contratados().add(melina)
+    assert.equals(#{uNR, uNAHUR, uNNE}, unaEmpresa.universidadesDeLosContratados())
+  }
+
+  test "el profesional mas barato de una empresa es Juana"{
+    assert.equals(juana, unaEmpresa.profesionalMasBarato())
+  }
+
+  test "una empresa no es acotada si a Luciana le agregamos dos provincias más"{
+    luciana.provinciasDondePuedeTrabajar().add(corrientes)
+    luciana.provinciasDondePuedeTrabajar().add(misiones)
+    assert.notThat(unaEmpresa.esDeGenteAcotada())
+  }
 }
